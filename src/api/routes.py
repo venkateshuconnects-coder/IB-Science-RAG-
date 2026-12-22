@@ -77,6 +77,8 @@ def create_router(rag):
     def query(request: QueryRequest):
         try:
             return rag.query(request.query, k=request.k)
+        except TimeoutError as error:
+            raise HTTPException(status_code=504, detail=str(error)) from error
         except Exception as error:
             raise HTTPException(status_code=502, detail=f"LLM or retrieval provider error: {error}") from error
 

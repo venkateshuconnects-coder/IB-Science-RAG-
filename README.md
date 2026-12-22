@@ -28,9 +28,10 @@ python main.py --query "What is the role of photosynthesis?"
 python main.py --build --query "Explain natural selection"
 ```
 
-Set `LLM_API_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL` in `.env` to enable
-answer generation through an OpenAI-compatible API. Retrieval and cited
-source snippets still work without an LLM.
+Copy `.env.example` to `.env` and set `LLM_API_KEY` to enable answer generation
+through the Gemini API. `LLM_TIMEOUT_SECONDS` defaults to 180; increase it for
+slow model responses. Retrieval and cited source snippets still work without
+an LLM.
 
 ## API
 

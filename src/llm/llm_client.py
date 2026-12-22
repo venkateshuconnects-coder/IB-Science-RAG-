@@ -10,6 +10,12 @@ class LLMClient:
             self.base_url = "https://api.openai.com/v1"
         self.api_key = os.getenv("LLM_API_KEY", "")
         self.model = os.getenv("LLM_MODEL", "")
+        try:
+            self.timeout_seconds = int(os.getenv("LLM_TIMEOUT_SECONDS", "180"))
+        except ValueError as error:
+            raise ValueError("LLM_TIMEOUT_SECONDS must be an integer") from error
+        if not 1 <= self.timeout_seconds <= 600:
+            raise ValueError("LLM_TIMEOUT_SECONDS must be between 1 and 600")
 
     def available(self) -> bool:
         return bool(self.base_url and self.model)
@@ -27,19 +33,25 @@ class LLMClient:
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
 
-        response = requests.post(
-            url,
-            headers=headers,
-            json={
-                "model": self.model,
-                "messages": [
-                    {"role": "system", "content": "Use only the supplied IB Biology source context."},
-                    {"role": "user", "content": prompt},
-                ],
-                "temperature": 0.1,
-            },
-            timeout=60,
-        )
+        try:
+            response = requests.post(
+                url,
+                headers=headers,
+                json={
+                    "model": self.model,
+                    "messages": [
+                        {"role": "system", "content": "Use only the supplied IB Biology source context."},
+                        {"role": "user", "content": prompt},
+                    ],
+                    "temperature": 0.1,
+                },
+                timeout=(10, self.timeout_seconds),
+            )
+        except requests.Timeout as error:
+            raise TimeoutError(
+                f"The LLM did not respond within {self.timeout_seconds} seconds. "
+                "Increase LLM_TIMEOUT_SECONDS or try again."
+            ) from error
         response.raise_for_status()
         return response.json()["choices"][0]["message"]["content"].strip()
 

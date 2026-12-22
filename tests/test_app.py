@@ -1,10 +1,13 @@
 from pathlib import Path
 
 from docx import Document
+import pytest
+import requests
 
 from src.api.routes import DownloadRequest, Source, create_answer_document
 from src.chunking.chunker import clean_text, split_text
 from src.ingestion.loader import load_pdf_pages
+from src.llm.llm_client import LLMClient
 
 
 def test_clean_text():
@@ -45,3 +48,19 @@ def test_answer_document_contains_answer_and_sources():
     assert "Water splits into protons" in contents
     assert "photosynthesis.pdf" in contents
     assert "page 29" in contents
+
+
+def test_llm_timeout_is_configurable_and_actionable(monkeypatch):
+    monkeypatch.setenv("LLM_API_BASE_URL", "https://example.test/v1")
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    monkeypatch.setenv("LLM_MODEL", "test-model")
+    monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "120")
+    client = LLMClient()
+
+    def timeout_request(*args, **kwargs):
+        assert kwargs["timeout"] == (10, 120)
+        raise requests.ReadTimeout("simulated timeout")
+
+    monkeypatch.setattr("src.llm.llm_client.requests.post", timeout_request)
+    with pytest.raises(TimeoutError, match="120 seconds"):
+        client.generate("test prompt")
