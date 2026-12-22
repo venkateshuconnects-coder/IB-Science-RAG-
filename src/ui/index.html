@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>IB Science Study Assistant</title>
+  <link rel="stylesheet" href="/ui/styles.css">
+  <script src="/ui/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="IB Science RAG home">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span>IB Science <span class="brand-light">Study Assistant</span></span>
+    </a>
+    <div class="connection"><span class="status-dot"></span> <span id="connection-status">Checking RAG server…</span></div>
+  </header>
+
+  <main class="layout">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">BIOLOGY HL · 2025</p>
+      <h1 id="page-title">What are you studying today?</h1>
+      <p class="intro-copy">Ask a question and get an answer grounded in your IB course materials, with page references so you can explore further.</p>
+    </section>
+
+    <section class="ask-card" aria-label="Ask a science question">
+      <form id="question-form">
+        <label for="question">Your question</label>
+        <textarea id="question" name="question" rows="3" placeholder="For example: How does natural selection lead to adaptation?" required></textarea>
+        <div class="form-footer">
+          <span class="hint">Answers are based on your course PDFs.</span>
+          <div class="form-actions">
+            <label class="results-label" for="result-count">Sources</label>
+            <select id="result-count" aria-label="Number of source passages">
+              <option value="3">3</option>
+              <option value="5" selected>5</option>
+              <option value="8">8</option>
+            </select>
+            <button class="primary-button" id="ask-button" type="submit">
+              <span class="button-label">Ask question</span>
+              <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </form>
+      <p class="error-message" id="error-message" role="alert" hidden></p>
+    </section>
+
+    <section class="suggestions" aria-label="Example questions">
+      <span class="suggestion-heading">Try asking</span>
+      <button class="suggestion" type="button">How does DNA replication work?</button>
+      <button class="suggestion" type="button">Explain the light-dependent reaction</button>
+      <button class="suggestion" type="button">What affects enzyme activity?</button>
+    </section>
+
+    <section class="results" id="results" aria-live="polite" hidden>
+      <div class="result-heading">
+        <div>
+          <p class="eyebrow">YOUR STUDY NOTES</p>
+          <h2>Answer</h2>
+        </div>
+        <button class="download-button" id="download-button" type="button" disabled>
+          <span aria-hidden="true">↓</span> Download .docx
+        </button>
+      </div>
+      <article class="answer-card">
+        <p class="question-echo" id="question-echo"></p>
+        <div class="answer-text" id="answer-text"></div>
+      </article>
+      <div class="sources-heading">
+        <div>
+          <p class="eyebrow">COURSE MATERIALS</p>
+          <h2>Sources <span class="source-count" id="source-count"></span></h2>
+        </div>
+      </div>
+      <div class="source-list" id="source-list"></div>
+    </section>
+
+    <p class="page-footnote">Study smarter · Always check the original course materials for context.</p>
+  </main>
+</body>
+</html>

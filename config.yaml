@@ -1,0 +1,7 @@
+repository_dir: "Repository"
+vector_dir: "data/chroma"
+embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+collection_name: "ib_science"
+chunk_size: 1200
+chunk_overlap: 200
+retrieval_k: 8
